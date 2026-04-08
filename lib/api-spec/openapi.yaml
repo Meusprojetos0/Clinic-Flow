@@ -3,20 +3,33 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Consultório Odontológico API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: professionals
+    description: Professional management
+  - name: patients
+    description: Patient management
+  - name: procedures
+    description: Procedure management
+  - name: appointments
+    description: Appointment scheduling
+  - name: blocks
+    description: Schedule blocks
+  - name: financial
+    description: Financial records
+  - name: dashboard
+    description: Dashboard summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,646 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Professionals
+  /professionals:
+    get:
+      operationId: listProfessionals
+      tags: [professionals]
+      summary: List all professionals
+      responses:
+        "200":
+          description: List of professionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Professional"
+    post:
+      operationId: createProfessional
+      tags: [professionals]
+      summary: Create a professional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProfessionalBody"
+      responses:
+        "201":
+          description: Created professional
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+
+  /professionals/{id}:
+    get:
+      operationId: getProfessional
+      tags: [professionals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Professional
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProfessional
+      tags: [professionals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfessionalBody"
+      responses:
+        "200":
+          description: Updated professional
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProfessional
+      tags: [professionals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # Patients
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List all patients
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Create a patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePatientBody"
+      responses:
+        "201":
+          description: Created patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePatient
+      tags: [patients]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePatientBody"
+      responses:
+        "200":
+          description: Updated patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Not found
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /patients/{id}/history:
+    get:
+      operationId: getPatientHistory
+      tags: [patients]
+      summary: Get patient appointment history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientHistory"
+
+  # Procedures
+  /procedures:
+    get:
+      operationId: listProcedures
+      tags: [procedures]
+      responses:
+        "200":
+          description: List of procedures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Procedure"
+    post:
+      operationId: createProcedure
+      tags: [procedures]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProcedureBody"
+      responses:
+        "201":
+          description: Created procedure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Procedure"
+
+  /procedures/{id}:
+    get:
+      operationId: getProcedure
+      tags: [procedures]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Procedure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Procedure"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProcedure
+      tags: [procedures]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProcedureBody"
+      responses:
+        "200":
+          description: Updated procedure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Procedure"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProcedure
+      tags: [procedures]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # Appointments
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: professionalId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: patientId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppointmentBody"
+      responses:
+        "201":
+          description: Created appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "409":
+          description: Conflict - time slot not available
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentBody"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /appointments/{id}/status:
+    patch:
+      operationId: updateAppointmentStatus
+      tags: [appointments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentStatusBody"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Not found
+
+  /appointments/available-slots:
+    get:
+      operationId: getAvailableSlots
+      tags: [appointments]
+      summary: Get available time slots for a professional on a date
+      parameters:
+        - name: professionalId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: procedureId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Available time slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeSlot"
+
+  # Schedule blocks
+  /blocks:
+    get:
+      operationId: listBlocks
+      tags: [blocks]
+      parameters:
+        - name: professionalId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of blocks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Block"
+    post:
+      operationId: createBlock
+      tags: [blocks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBlockBody"
+      responses:
+        "201":
+          description: Created block
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+
+  /blocks/{id}:
+    delete:
+      operationId: deleteBlock
+      tags: [blocks]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # Financial
+  /financial/records:
+    get:
+      operationId: listFinancialRecords
+      tags: [financial]
+      parameters:
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: paymentStatus
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of financial records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinancialRecord"
+
+  /financial/records/{id}:
+    patch:
+      operationId: updateFinancialRecord
+      tags: [financial]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFinancialRecordBody"
+      responses:
+        "200":
+          description: Updated financial record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialRecord"
+        "404":
+          description: Not found
+
+  # Dashboard
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/today-appointments:
+    get:
+      operationId: getTodayAppointments
+      tags: [dashboard]
+      summary: Get today's appointments
+      responses:
+        "200":
+          description: Today's appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
+  /dashboard/revenue-by-month:
+    get:
+      operationId: getRevenueByMonth
+      tags: [dashboard]
+      summary: Get revenue grouped by month for current year
+      responses:
+        "200":
+          description: Revenue by month
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueByMonth"
+
+  /dashboard/appointments-by-status:
+    get:
+      operationId: getAppointmentsByStatus
+      tags: [dashboard]
+      summary: Get appointment counts grouped by status
+      responses:
+        "200":
+          description: Appointments by status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AppointmentsByStatus"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +687,486 @@ components:
       required:
         - status
 
+    Professional:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        specialty:
+          type: string
+        workStartTime:
+          type: string
+          description: "Format: HH:MM"
+        workEndTime:
+          type: string
+          description: "Format: HH:MM"
+        availableDays:
+          type: string
+          description: "Comma-separated days: 1,2,3,4,5"
+        bufferMinutes:
+          type: integer
+          description: "Buffer time in minutes between appointments"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - specialty
+        - workStartTime
+        - workEndTime
+        - availableDays
+        - bufferMinutes
+        - createdAt
+        - updatedAt
+
+    CreateProfessionalBody:
+      type: object
+      properties:
+        name:
+          type: string
+        specialty:
+          type: string
+        workStartTime:
+          type: string
+        workEndTime:
+          type: string
+        availableDays:
+          type: string
+        bufferMinutes:
+          type: integer
+      required:
+        - name
+        - specialty
+        - workStartTime
+        - workEndTime
+        - availableDays
+        - bufferMinutes
+
+    UpdateProfessionalBody:
+      type: object
+      properties:
+        name:
+          type: string
+        specialty:
+          type: string
+        workStartTime:
+          type: string
+        workEndTime:
+          type: string
+        availableDays:
+          type: string
+        bufferMinutes:
+          type: integer
+
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        cpf:
+          type: ["string", "null"]
+        observations:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - fullName
+        - phone
+        - email
+        - cpf
+        - observations
+        - createdAt
+        - updatedAt
+
+    CreatePatientBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        cpf:
+          type: ["string", "null"]
+        observations:
+          type: ["string", "null"]
+      required:
+        - fullName
+        - phone
+
+    UpdatePatientBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        cpf:
+          type: ["string", "null"]
+        observations:
+          type: ["string", "null"]
+
+    PatientHistory:
+      type: object
+      properties:
+        patient:
+          $ref: "#/components/schemas/Patient"
+        appointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Appointment"
+        totalAppointments:
+          type: integer
+        totalPaid:
+          type: number
+      required:
+        - patient
+        - appointments
+        - totalAppointments
+        - totalPaid
+
+    Procedure:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        durationMinutes:
+          type: integer
+        price:
+          type: number
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - durationMinutes
+        - price
+        - description
+        - createdAt
+        - updatedAt
+
+    CreateProcedureBody:
+      type: object
+      properties:
+        name:
+          type: string
+        durationMinutes:
+          type: integer
+        price:
+          type: number
+        description:
+          type: ["string", "null"]
+      required:
+        - name
+        - durationMinutes
+        - price
+
+    UpdateProcedureBody:
+      type: object
+      properties:
+        name:
+          type: string
+        durationMinutes:
+          type: integer
+        price:
+          type: number
+        description:
+          type: ["string", "null"]
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        professionalId:
+          type: integer
+        patientId:
+          type: integer
+        procedureId:
+          type: integer
+        date:
+          type: string
+          description: "Format: YYYY-MM-DD"
+        startTime:
+          type: string
+          description: "Format: HH:MM"
+        endTime:
+          type: string
+          description: "Format: HH:MM"
+        status:
+          type: string
+          enum: [scheduled, confirmed, in_progress, completed, cancelled]
+        notes:
+          type: ["string", "null"]
+        professionalName:
+          type: ["string", "null"]
+        patientName:
+          type: ["string", "null"]
+        procedureName:
+          type: ["string", "null"]
+        procedurePrice:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - professionalId
+        - patientId
+        - procedureId
+        - date
+        - startTime
+        - endTime
+        - status
+        - notes
+        - professionalName
+        - patientName
+        - procedureName
+        - procedurePrice
+        - createdAt
+        - updatedAt
+
+    CreateAppointmentBody:
+      type: object
+      properties:
+        professionalId:
+          type: integer
+        patientId:
+          type: integer
+        procedureId:
+          type: integer
+        date:
+          type: string
+        startTime:
+          type: string
+        notes:
+          type: ["string", "null"]
+      required:
+        - professionalId
+        - patientId
+        - procedureId
+        - date
+        - startTime
+
+    UpdateAppointmentBody:
+      type: object
+      properties:
+        professionalId:
+          type: integer
+        patientId:
+          type: integer
+        procedureId:
+          type: integer
+        date:
+          type: string
+        startTime:
+          type: string
+        notes:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [scheduled, confirmed, in_progress, completed, cancelled]
+
+    UpdateAppointmentStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [scheduled, confirmed, in_progress, completed, cancelled]
+      required:
+        - status
+
+    TimeSlot:
+      type: object
+      properties:
+        time:
+          type: string
+          description: "Format: HH:MM"
+        available:
+          type: boolean
+      required:
+        - time
+        - available
+
+    Block:
+      type: object
+      properties:
+        id:
+          type: integer
+        professionalId:
+          type: integer
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        reason:
+          type: string
+          enum: [vacation, lunch, unavailable, other]
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - professionalId
+        - date
+        - startTime
+        - endTime
+        - reason
+        - description
+        - createdAt
+
+    CreateBlockBody:
+      type: object
+      properties:
+        professionalId:
+          type: integer
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        reason:
+          type: string
+          enum: [vacation, lunch, unavailable, other]
+        description:
+          type: ["string", "null"]
+      required:
+        - professionalId
+        - date
+        - startTime
+        - endTime
+        - reason
+
+    FinancialRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        appointmentId:
+          type: integer
+        amount:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [paid, pending, cancelled]
+        paymentDate:
+          type: ["string", "null"]
+        patientName:
+          type: ["string", "null"]
+        procedureName:
+          type: ["string", "null"]
+        professionalName:
+          type: ["string", "null"]
+        appointmentDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - appointmentId
+        - amount
+        - paymentStatus
+        - paymentDate
+        - patientName
+        - procedureName
+        - professionalName
+        - appointmentDate
+        - createdAt
+        - updatedAt
+
+    UpdateFinancialRecordBody:
+      type: object
+      properties:
+        paymentStatus:
+          type: string
+          enum: [paid, pending, cancelled]
+        paymentDate:
+          type: ["string", "null"]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalPatients:
+          type: integer
+        totalAppointmentsToday:
+          type: integer
+        totalAppointmentsThisMonth:
+          type: integer
+        revenueThisMonth:
+          type: number
+        pendingPayments:
+          type: number
+        totalProfessionals:
+          type: integer
+      required:
+        - totalPatients
+        - totalAppointmentsToday
+        - totalAppointmentsThisMonth
+        - revenueThisMonth
+        - pendingPayments
+        - totalProfessionals
+
+    RevenueByMonth:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        count:
+          type: integer
+      required:
+        - month
+        - revenue
+        - count
+
+    AppointmentsByStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count
