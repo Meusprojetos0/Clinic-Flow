@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
 import { db, appointmentsTable, professionalsTable, patientsTable, proceduresTable, blocksTable, financialRecordsTable } from "@workspace/db";
+import { sendWhatsAppConfirmation, sendCancellationNotification } from "../lib/notifications";
 import {
   ListAppointmentsResponse,
   ListAppointmentsQueryParams,
@@ -223,6 +224,18 @@ router.post("/appointments", async (req, res): Promise<void> => {
     .leftJoin(proceduresTable, eq(appointmentsTable.procedureId, proceduresTable.id))
     .where(eq(appointmentsTable.id, appointment.id));
 
+  const [patientRecord] = await db.select().from(patientsTable).where(eq(patientsTable.id, patientId));
+  if (patientRecord) {
+    sendWhatsAppConfirmation({
+      patientName: patientRecord.fullName,
+      patientPhone: patientRecord.phone,
+      professionalName: professional.name,
+      procedureName: procedure.name,
+      date,
+      time: startTime,
+    });
+  }
+
   res.status(201).json(GetAppointmentResponse.parse(result));
 });
 
@@ -325,6 +338,13 @@ router.patch("/appointments/:id/status", async (req, res): Promise<void> => {
     .leftJoin(patientsTable, eq(appointmentsTable.patientId, patientsTable.id))
     .leftJoin(proceduresTable, eq(appointmentsTable.procedureId, proceduresTable.id))
     .where(eq(appointmentsTable.id, params.data.id));
+
+  if (parsed.data.status === "cancelled" && result.patientName) {
+    const [patientRecord] = await db.select().from(patientsTable).where(eq(patientsTable.id, appointment.patientId));
+    if (patientRecord) {
+      sendCancellationNotification(patientRecord.fullName, patientRecord.phone, appointment.date, appointment.startTime);
+    }
+  }
 
   res.json(UpdateAppointmentStatusResponse.parse(result));
 });

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import NotFound from "@/pages/not-found";
+import { useRealtimeAppointments } from "@/hooks/use-realtime-appointments";
 
 import Dashboard from "@/pages/dashboard";
 import Appointments from "@/pages/appointments";
@@ -22,9 +23,15 @@ const queryClient = new QueryClient({
   },
 });
 
+function RealtimeProvider() {
+  useRealtimeAppointments();
+  return null;
+}
+
 function Router() {
   return (
     <AppLayout>
+      <RealtimeProvider />
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/agendamentos" component={Appointments} />
